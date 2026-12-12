@@ -2,7 +2,6 @@
 import streamlit as st
 from pypdf import PdfReader
 
-
 from career_logic import (
     generate_complete_assessment,
     generate_pdf_report
@@ -80,11 +79,12 @@ if page == "Home":
     1. Enter your academic background.
     2. Provide your technical skills.
     3. Describe your projects.
-    4. Select your preferred career.
-    5. Generate your personalized career assessment.
-    6. Review your skill gaps and learning roadmap.
-    7. Prepare for interviews.
-    8. Download your career assessment report.
+    4. Upload your resume (PDF).
+    5. Select your preferred career.
+    6. Generate your personalized career assessment.
+    7. Review your skill gaps and learning roadmap.
+    8. Prepare for interviews.
+    9. Download your career assessment report.
     """)
 
     st.info(
@@ -129,10 +129,11 @@ elif page == "Career Assessment":
             "Projects",
             placeholder="Enter your project names and descriptions..."
         )
+
         resume_file = st.file_uploader(
-    "Upload Your Resume (PDF)",
-    type=["pdf"]
-)
+            "Upload Your Resume (PDF)",
+            type=["pdf"]
+        )
 
         career = st.selectbox(
             "Preferred Career",
@@ -176,41 +177,74 @@ elif page == "Career Assessment":
             with st.spinner(
                 "Analyzing your profile using AI... Please wait."
             ):
-                resume_text = ""
-
-if resume_file:
-    pdf = PdfReader(resume_file)
-    resume_text = "\n".join(
-        page.extract_text() or ""
-        for page in pdf.pages
-    )
-
-    if not resume_text.strip():
-        st.error("Could not extract text. Please upload a text-based PDF.")
-        st.stop()
-
-    resume_text = resume_text[:10000]
-
-    technical_skills += "\n\nResume Evidence:\n" + resume_text
-    projects += "\n\nResume Evidence:\n" + resume_text
 
                 try:
 
-                    # Input data
+                    # ----------------------------------
+                    # EXTRACT RESUME TEXT
+                    # ----------------------------------
+
+                    resume_text = ""
+
+                    if resume_file:
+
+                        pdf = PdfReader(resume_file)
+
+                        resume_text = "\n".join(
+                            page.extract_text() or ""
+                            for page in pdf.pages
+                        )
+
+                        if not resume_text.strip():
+
+                            st.error(
+                                "Could not extract text. "
+                                "Please upload a text-based PDF."
+                            )
+
+                            st.stop()
+
+                        resume_text = resume_text[:10000]
+
+                        technical_skills += (
+                            "\n\nResume Evidence:\n"
+                            + resume_text
+                        )
+
+                        projects += (
+                            "\n\nResume Evidence:\n"
+                            + resume_text
+                        )
+
+                    # ----------------------------------
+                    # STUDENT INPUT DATA
+                    # ----------------------------------
+
                     student_data = {
+
                         "candidate_name": candidate_name.strip(),
+
                         "academic_details": academic_details.strip(),
+
                         "technical_skills": technical_skills.strip(),
+
                         "projects": projects.strip(),
+
                         "career": career
                     }
 
-                    # Generate assessment using all six chains
+                    # ----------------------------------
+                    # GENERATE AI ASSESSMENT
+                    # ----------------------------------
+
                     result = generate_complete_assessment(
                         student_data
                     )
 
-                    # Validate candidate name
+                    # ----------------------------------
+                    # VALIDATE CANDIDATE NAME
+                    # ----------------------------------
+
                     if (
                         result.candidate.strip().lower()
                         != candidate_name.strip().lower()
@@ -220,7 +254,10 @@ if resume_file:
                             "The AI returned a different candidate name."
                         )
 
-                    # Validate selected career
+                    # ----------------------------------
+                    # VALIDATE CAREER ROLE
+                    # ----------------------------------
+
                     if (
                         result.career_role.strip().lower()
                         != career.strip().lower()
@@ -230,7 +267,10 @@ if resume_file:
                             "The AI returned a different career role."
                         )
 
-                    # Diagnostic output
+                    # ----------------------------------
+                    # DIAGNOSTIC OUTPUT
+                    # ----------------------------------
+
                     print(
                         "\n========== ASSESSMENT COUNTS =========="
                     )
@@ -264,7 +304,10 @@ if resume_file:
                         "========================================\n"
                     )
 
-                    # Save assessment
+                    # ----------------------------------
+                    # SAVE ASSESSMENT
+                    # ----------------------------------
+
                     st.session_state.assessment_result = result
 
                     st.session_state.candidate_name = (
@@ -292,14 +335,20 @@ if resume_file:
 
         st.divider()
 
+        # ----------------------------------
         # STUDENT SUMMARY
+        # ----------------------------------
+
         st.subheader("👤 Student Profile Summary")
 
         st.write(result.student_summary)
 
         st.divider()
 
+        # ----------------------------------
         # READINESS SCORE
+        # ----------------------------------
+
         st.subheader("📊 Placement Readiness")
 
         col1, col2 = st.columns([1, 2])
@@ -341,8 +390,10 @@ if resume_file:
                 "not a prediction or guarantee of employment."
             )
 
-
+        # ----------------------------------
         # READINESS CATEGORY BREAKDOWN
+        # ----------------------------------
+
         st.divider()
 
         st.subheader(
@@ -376,8 +427,10 @@ if resume_file:
 
             st.divider()
 
-
+        # ----------------------------------
         # DETAILED ASSESSMENT
+        # ----------------------------------
+
         st.subheader("Detailed Assessment")
 
         tab1, tab2, tab3, tab4 = st.tabs([
@@ -387,8 +440,10 @@ if resume_file:
             "🎯 Interview Preparation"
         ])
 
-
+        # ----------------------------------
         # STRENGTHS
+        # ----------------------------------
+
         with tab1:
 
             if result.strengths:
@@ -405,8 +460,10 @@ if resume_file:
                     "No strengths were identified."
                 )
 
-
+        # ----------------------------------
         # SKILL GAPS
+        # ----------------------------------
+
         with tab2:
 
             if result.skill_gaps:
@@ -437,8 +494,10 @@ if resume_file:
                     "No skill gaps were generated."
                 )
 
-
+        # ----------------------------------
         # LEARNING ROADMAP
+        # ----------------------------------
+
         with tab3:
 
             if result.learning_roadmap:
@@ -479,8 +538,10 @@ if resume_file:
                     "No roadmap items were generated."
                 )
 
-
+        # ----------------------------------
         # INTERVIEW PREPARATION
+        # ----------------------------------
+
         with tab4:
 
             if result.interview_questions:
@@ -506,8 +567,10 @@ if resume_file:
                     "No interview questions were generated."
                 )
 
-
+        # ----------------------------------
         # RECOMMENDED JOB ROLES
+        # ----------------------------------
+
         st.divider()
 
         st.subheader(
@@ -544,8 +607,10 @@ if resume_file:
                 "No job roles were recommended."
             )
 
-
+        # ----------------------------------
         # LIMITATIONS
+        # ----------------------------------
+
         st.subheader(
             "ℹ️ Assessment Limitations"
         )
@@ -564,8 +629,10 @@ if resume_file:
                 "No limitations were reported."
             )
 
-
+        # ----------------------------------
         # PDF DOWNLOAD
+        # ----------------------------------
+
         st.divider()
 
         st.subheader(
@@ -609,7 +676,7 @@ elif page == "About":
     ### AI-Powered Student Career & Placement Readiness Analyzer
 
     This application analyzes student academic backgrounds,
-    technical skills, projects and career preferences.
+    technical skills, projects, resumes and career preferences.
 
     It generates personalized career assessments, identifies
     skill gaps, recommends suitable job roles and provides
@@ -623,6 +690,7 @@ elif page == "About":
     - Pydantic
     - Streamlit
     - ReportLab
+    - PyPDF
 
     """)
 
