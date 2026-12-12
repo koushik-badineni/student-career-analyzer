@@ -184,7 +184,7 @@ elif page == "Career Assessment":
                     # EXTRACT RESUME TEXT
                     # ----------------------------------
 
-                    resume_text = resume_text[:10000]
+                    resume_text =""
 
                     if resume_file:
 
@@ -204,7 +204,7 @@ elif page == "Career Assessment":
 
                             st.stop()
 
-                        resume_text = resume_text[:10000]
+                        resume_text = resume_text[:20000]
 
                         technical_skills += (
                             "\n\nResume Evidence:\n"
