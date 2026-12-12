@@ -68,7 +68,7 @@ model = ChatGroq(
     model=os.getenv("GROQ_MODEL", "openai/gpt-oss-20b"),
     api_key=groq_api_key,
     temperature=0,
-    max_tokens=8192
+    max_tokens=2048
 )
 
 
