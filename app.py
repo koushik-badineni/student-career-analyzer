@@ -184,7 +184,7 @@ elif page == "Career Assessment":
                     # EXTRACT RESUME TEXT
                     # ----------------------------------
 
-                    resume_text = ""
+                    resume_text = resume_text[:10000]
 
                     if resume_file:
 
