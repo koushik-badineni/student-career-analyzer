@@ -634,11 +634,12 @@ def calculate_readiness_score(result):
 # ============================================================
 
 
+
 def generate_complete_assessment(data):
 
     print("\nStarting complete career assessment...")
 
-    # 1. Readiness assessment
+    # Generate the complete assessment in one AI call
     result = final_chain.invoke(data)
 
     print("\n========== READINESS DEBUG ==========")
@@ -651,55 +652,14 @@ def generate_complete_assessment(data):
         print("------------------------------------")
 
     print("====================================")
-    time.sleep(10)
 
-    # 2. Profile summary
-    profile = profile_chain.invoke(data)
-    time.sleep(10)
-
-    # 3. Technical skills
-    skills = skill_chain.invoke(data)
-    time.sleep(10)
-
-    # 4. Skill gaps
-    gaps = gap_chain.invoke(data)
-    time.sleep(10)
-
-    # 5. Career recommendations
-    careers = career_chain.invoke(data)
-    time.sleep(10)
-
-    # 6. Learning roadmap
-    roadmap_data = {
-        **data,
-        "skill_gaps": ", ".join(
-            item.skill for item in gaps.skill_gaps
-        )
-    }
-
-    roadmap = roadmap_chain.invoke(roadmap_data)
-    time.sleep(10)
-    # 7. Interview preparation
-    interview = interview_chain.invoke(data)
-
-    # Combine results
-    result = result.model_copy(
-        update={
-            "student_summary": profile,
-            "strengths": skills.demonstrated_skills,
-            "skill_gaps": gaps.skill_gaps,
-            "recommended_roles": careers.recommended_roles,
-            "learning_roadmap": roadmap.roadmap,
-            "interview_questions": interview.interview_questions
-        }
-    )
-
-    # Calculate readiness score
+    # Calculate readiness score using Python
     result = calculate_readiness_score(result)
 
     print("\nAssessment completed successfully.")
 
     return result
+
 
 
 
