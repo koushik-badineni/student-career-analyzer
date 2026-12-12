@@ -1,5 +1,6 @@
 
 import streamlit as st
+from pypdf import PdfReader
 
 
 from career_logic import (
@@ -128,6 +129,10 @@ elif page == "Career Assessment":
             "Projects",
             placeholder="Enter your project names and descriptions..."
         )
+        resume_file = st.file_uploader(
+    "Upload Your Resume (PDF)",
+    type=["pdf"]
+)
 
         career = st.selectbox(
             "Preferred Career",
@@ -171,6 +176,23 @@ elif page == "Career Assessment":
             with st.spinner(
                 "Analyzing your profile using AI... Please wait."
             ):
+                resume_text = ""
+
+if resume_file:
+    pdf = PdfReader(resume_file)
+    resume_text = "\n".join(
+        page.extract_text() or ""
+        for page in pdf.pages
+    )
+
+    if not resume_text.strip():
+        st.error("Could not extract text. Please upload a text-based PDF.")
+        st.stop()
+
+    resume_text = resume_text[:10000]
+
+    technical_skills += "\n\nResume Evidence:\n" + resume_text
+    projects += "\n\nResume Evidence:\n" + resume_text
 
                 try:
 
